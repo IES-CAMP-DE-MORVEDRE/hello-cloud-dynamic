@@ -20,7 +20,7 @@ $activo = $activo ?? '';
       <nav class="navbar navbar-expand-sm navbar-light bg-light">
         <div class="container">
           <a class="navbar-brand" href="index.html">
-            <img src="assets/images/space.png" height="32" alt="space">
+            <img src="assets/images/camp.png" height="32" alt="space">
             IES Camp de Morvedre
           </a>
           <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navMenu">
