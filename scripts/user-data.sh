@@ -5,8 +5,8 @@
 # El resultado se puede revisar en la instancia con: sudo cat /var/log/cloud-init-output.log
 set -euxo pipefail
 
-REPO_URL="https://github.com/USUARIO/lab-waf-sqli.git"
-REPO_DIR=/opt/lab-waf-sqli
+REPO_URL="https://github.com/IES-CAMP-DE-MORVEDRE/hello-cloud-dynamic.git"
+REPO_DIR=/opt/hello-cloud-dynamic
 WEB_DIR=/var/www/html
 export DEBIAN_FRONTEND=noninteractive
 

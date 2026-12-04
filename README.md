@@ -2,12 +2,10 @@
 
 Web de la asignatura **Introducción a la Nube Pública** (IES Camp de Morvedre) con dos páginas **vulnerables a propósito** a SQL injection: la *Intranet* y el *Directorio*. Sirve para comprobar cómo AWS WAF bloquea estos ataques.
 
-> ⚠️ Uso exclusivamente docente. No la dejes abierta a Internet: limita el acceso a la IP del centro y destruye los recursos al acabar.
-
 ## Estructura del repositorio
 
 ```
-lab-waf-sqli/
+hello-cloud-dynamic/
 ├── README.md
 ├── .gitignore
 ├── web/                    → se copia a /var/www/html
@@ -24,35 +22,18 @@ lab-waf-sqli/
     └── user-data.sh        → datos de usuario para la EC2
 ```
 
-## 0. Subir el proyecto a GitHub
-
-1. Crea en GitHub un repositorio **público** vacío llamado `lab-waf-sqli` (público para que la EC2 pueda clonarlo sin credenciales).
-2. Desde la carpeta del proyecto:
-
-```bash
-git init
-git add .
-git commit -m "Laboratorio SQL injection y AWS WAF"
-git branch -M main
-git remote add origin https://github.com/USUARIO/lab-waf-sqli.git
-git push -u origin main
-```
-
 ## 1. Despliegue en EC2 (Ubuntu)
 
 ### 1.1 Lanzar la instancia con datos de usuario
 
-1. EC2 → *Launch instance*.
-2. AMI: **Ubuntu Server 24.04 LTS** (también vale la 22.04). Tipo: `t2.micro` o `t3.micro`.
-3. Security Group: SSH (22) y HTTP (80) **solo desde la IP del centro** (cuando montes el ALB, el 80 solo desde el SG del ALB).
-4. *Advanced details* → **User data**: pega el script siguiente (es el mismo que `scripts/user-data.sh`) y **cambia `REPO_URL`** por la URL de tu repositorio:
+Al lanzar la instancia hay que pegar en los datos de usuario el script siguiente (es el mismo que `scripts/user-data.sh`):
 
 ```bash
 #!/bin/bash
 set -euxo pipefail
 
-REPO_URL="https://github.com/USUARIO/lab-waf-sqli.git"
-REPO_DIR=/opt/lab-waf-sqli
+REPO_URL="https://github.com/IES-CAMP-DE-MORVEDRE/hello-cloud-dynamic.git"
+REPO_DIR=/opt/hello-cloud-dynamic
 WEB_DIR=/var/www/html
 export DEBIAN_FRONTEND=noninteractive
 
@@ -80,18 +61,6 @@ find "$WEB_DIR" -type f -exec chmod 644 {} \;
 systemctl restart apache2
 ```
 
-Qué hace cada paso:
-
-| Paso | Explicación |
-|---|---|
-| Instalación | Apache, PHP con el módulo de Apache y la extensión MySQL, MariaDB y git |
-| Clonado | Descarga el repositorio en `/opt/lab-waf-sqli` |
-| Base de datos | Ejecuta `sql/db.sql` como root de MariaDB (en Ubuntu, root entra sin contraseña por socket local) |
-| Copia | Borra la página por defecto de Apache y copia el contenido de `web/` en `/var/www/html` |
-| Permisos | Propietario `www-data` (usuario de Apache); carpetas `755` y ficheros `644` |
-
-> Los datos de usuario se ejecutan como root **solo en el primer arranque**. Tarda 2-4 minutos.
-
 ### 1.2 Comprobar la instalación
 
 - Navegador: `http://<IP-pública>/`
@@ -107,8 +76,8 @@ En una máquina Ubuntu ya creada:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/USUARIO/lab-waf-sqli.git
-cd lab-waf-sqli
+git clone https://github.com/IES-CAMP-DE-MORVEDRE/hello-cloud-dynamic.git
+cd hello-cloud-dynamic
 sudo bash scripts/instalar.sh
 ```
 
@@ -135,8 +104,6 @@ Cada página muestra la consulta SQL que se ejecuta, para que se vea el efecto d
 - `' UNION SELECT usuario, password, rol FROM usuarios -- ` → extrae las contraseñas
 - Reto: encontrar la contraseña que contiene `FLAG{...}`
 
-Sugerencia: que el alumnado anote para cada prueba la URL o datos enviados, la consulta resultante y lo obtenido.
-
 ## 3. Fase de defensa (con WAF)
 
 1. Consola → **WAF & Shield** → *Create web ACL*.
@@ -156,6 +123,3 @@ Repetir los ataques: ahora deberían devolver **403 Forbidden**.
 - Añadir una regla **rate-based** que bloquee IPs con más de 100 peticiones en 5 min.
 - Reflexión: ¿el WAF corrige la vulnerabilidad? Reescribir `buscar.php` con **consultas preparadas** (`mysqli_prepare` + `bind_param`) y comprobar que, incluso sin WAF, el ataque ya no funciona.
 
-## 4. Limpieza
-
-Borrar en este orden: Web ACL → ALB → Target Group → EC2 → Security Groups.
