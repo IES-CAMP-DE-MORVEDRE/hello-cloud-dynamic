@@ -116,10 +116,12 @@ Cada página muestra la consulta SQL que se ejecuta, para que se vea el efecto d
 
 Repetir los ataques: ahora deberían devolver **403 Forbidden**.
 
+¿Qué ha pasado  Usuario: `admin' -- ` (con espacio al final) y cualquier contraseña?
+
+6. Crea un regla propia que bloquee el texto `' --`
+
+
 ### Ejercicios extra
-- Poner primero las reglas en modo **Count** (*Override to count*), lanzar ataques y revisar en *Sampled requests* qué regla habría saltado. Después pasar a **Block**.
 - Crear una **regla propia** con la sentencia *SQL injection match* que inspeccione solo el parámetro `q` de la query string, con transformaciones `URL_DECODE` y `LOWERCASE`.
 - Activar el **logging** del Web ACL hacia CloudWatch Logs y localizar los ataques bloqueados.
 - Añadir una regla **rate-based** que bloquee IPs con más de 100 peticiones en 5 min.
-- Reflexión: ¿el WAF corrige la vulnerabilidad? Reescribir `buscar.php` con **consultas preparadas** (`mysqli_prepare` + `bind_param`) y comprobar que, incluso sin WAF, el ataque ya no funciona.
-
